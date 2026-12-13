@@ -8,3 +8,65 @@
 .sidebar-label,.brand small,.nav-count,.profile small,.topbar,.demo-pill,.quiet-button,.vacancy small,.resume-type,.interview-copy>span,.footnote,.dialog-note{color:#676a60}
 .hero-copy p,.simple-hero p{color:#59594d}.eyebrow,.section-kicker,.hero-kicker{color:#6c5d4b}.card-description,.resume-info p,.interview-copy p,.feature-card p{color:#666960}.status{color:#4e6752}.tag-row span{color:#666960}
 .vacancy strong{font-size:12px}.vacancy small{font-size:11px}.card-description,.resume-info p,.interview-copy p,.feature-card p{font-size:12px}.footnote{font-size:11px}
+
+/* Cards and full-page resume previews */
+.resume-card{position:relative;transition:border-color .2s,box-shadow .2s,transform .2s}
+.resume-card:hover{border-color:#c9bea9;box-shadow:0 18px 38px rgba(50,43,30,.09);transform:translateY(-2px)}
+.resume-open{position:absolute;inset:0;width:100%;height:100%;z-index:1;border:0;background:transparent;border-radius:17px;cursor:zoom-in}
+.resume-open:focus-visible{outline:3px solid #806546;outline-offset:-4px}
+.resume-info .card-link{position:relative;z-index:2;align-self:flex-start}
+.resume-dialog{width:min(930px,calc(100vw - 28px));max-height:calc(100vh - 28px);padding:0 22px 22px;overflow-y:auto;background:#f1f0ea}
+.resume-dialog-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:18px;background:#f1f0ea;padding:17px 2px 13px;border-bottom:1px solid #deddd4}
+.resume-dialog-head h2{font:400 23px Georgia,serif;margin:3px 0 0}
+.resume-dialog-head .icon-button{width:44px;height:44px}
+.resume-demo-note{font-size:12px;margin:13px 0;color:#686a60}
+.resume-sheet{max-width:780px;min-height:830px;margin:0 auto 8px;padding:56px 62px;background:#fff;box-shadow:0 16px 45px rgba(42,42,35,.1)}
+.resume-sheet header{border-bottom:2px solid #e7e4d9;padding-bottom:25px;margin-bottom:29px}
+.resume-sheet header span{font-size:10px;letter-spacing:1.8px;font-weight:700;color:#6c5d4b}
+.resume-sheet header h3{font:400 48px/1.1 Georgia,serif;letter-spacing:-1.5px;margin:14px 0 3px}
+.resume-sheet header p{font-size:16px;color:#625f54;margin:0}
+.sheet-body{display:grid;grid-template-columns:160px 1fr;gap:40px}
+.sheet-body aside{border-right:1px solid #e8e6de;padding-right:23px}
+.sheet-body section{margin-bottom:28px}
+.sheet-body h4{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:#6c5d4b;margin:0 0 9px}
+.sheet-body p{font-size:13px;line-height:1.65;color:#4e504a;margin:0}
+.sheet-entry{margin-bottom:22px}
+.sheet-entry strong,.sheet-entry span{display:block}
+.sheet-entry strong{font-size:14px}
+.sheet-entry span{font-size:11px;color:#666960;margin:3px 0 7px}
+
+/* Interview stage display and editing */
+.interview-copy{min-width:0}
+.interview-copy h3{font-size:22px;margin:8px 0 15px}
+.interview-meta{display:flex;align-items:center;gap:10px;font-size:12px;color:#686a60}
+.interview-meta span+span:before{content:'·';margin-right:10px}
+.stage-summary{display:flex;align-items:center;flex-wrap:wrap;gap:5px 11px}
+.stage-summary span{font-size:11px;color:#676a60}
+.stage-summary strong{display:inline-flex;align-items:center;min-height:28px;border-radius:7px;background:#f1f0e5;padding:5px 9px;font-size:11px;font-weight:700;color:#4b4e42}
+.interview-actions{display:flex;align-items:center;gap:10px;flex:none}
+.stage-update{min-height:44px;border:1px solid #deddd3;border-radius:10px;background:#fff;color:#3f4239;padding:0 15px;font-size:12px;font-weight:700;transition:background .2s,border-color .2s,transform .2s}
+.stage-update:hover{background:#f5f0bf;border-color:#e7dda1}
+.interview-actions .round-arrow{width:44px;height:44px}
+.stage-options{border:0;padding:0;margin:24px 0 0;display:grid;gap:9px}
+.stage-options legend{font-size:12px;font-weight:700;margin-bottom:12px}
+.stage-options label{display:flex;align-items:center;gap:11px;min-height:46px;padding:10px 13px;border:1px solid #e6e4dc;border-radius:10px;cursor:pointer;font-size:13px}
+.stage-options label:has(input:checked){background:#f5f0bf;border-color:#d6c98d}
+.stage-options input{width:17px;height:17px;accent-color:#44443a;flex:none}
+.stage-options input:focus-visible{outline:3px solid #806546;outline-offset:3px}
+
+@media(max-width:720px){
+  .resume-dialog{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);padding:0 10px 10px}
+  .resume-dialog-head{padding:12px 3px}
+  .resume-dialog-head h2{font-size:20px}
+  .resume-demo-note{padding:0 3px}
+  .resume-sheet{min-height:auto;padding:31px 23px}
+  .resume-sheet header h3{font-size:39px}
+  .sheet-body{grid-template-columns:1fr;gap:8px}
+  .sheet-body aside{border-right:0;border-bottom:1px solid #e8e6de;padding:0 0 8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .sheet-body aside section{margin-bottom:14px}
+  .interview-card{align-items:stretch;flex-direction:column;gap:17px;padding:19px}
+  .interview-copy h3{font-size:20px;margin:8px 0 15px}
+  .interview-actions{justify-content:space-between}
+  .stage-update{flex:1}
+}
+@media(max-width:390px){.sheet-body aside{grid-template-columns:1fr 1fr}.resume-sheet{padding:27px 18px}.stage-summary{align-items:flex-start;flex-direction:column}}
