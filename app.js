@@ -1,4 +1,4 @@
-const pageNames = { resumes: 'Мои CV', jobs: 'Поиск вакансий', interviews: 'Опыт собеседований' };
+const pageNames = { resumes: 'Мои CV', jobs: 'Поиск вакансий', favorites: 'Избранные вакансии', interviews: 'Опыт собеседований' };
 const navButtons = document.querySelectorAll('[data-page]');
 const pages = document.querySelectorAll('.page');
 const dialog = document.getElementById('preview-dialog');
@@ -18,12 +18,13 @@ function showPage(name) {
   document.getElementById('main').focus({ preventScroll: true });
 }
 navButtons.forEach(button => button.addEventListener('click', () => showPage(button.dataset.page)));
+document.querySelectorAll('[data-go-jobs]').forEach(button => button.addEventListener('click', () => showPage('jobs')));
 const initialPage = location.hash.slice(1);
 if (pageNames[initialPage] && initialPage !== 'jobs') showPage(initialPage);
 window.addEventListener('hashchange', () => { const name = location.hash.slice(1); if (pageNames[name]) showPage(name); });
 
 const previews = {
-  'search-info': `<h2 id="dialog-title">Как работает поиск</h2><p>Вы можете сохранить до пяти наборов условий и открыть по ним поиск на hh.ru. Если сайт не принимает отдельные условия, они указаны под ссылкой в карточке.</p><p>Вставьте ссылку на отдельную вакансию hh.ru в карточку поиска. Мы сохраним ссылку и по нажатию покажем её параметры и описание. После перезагрузки данные вакансии можно загрузить снова.</p><p class="dialog-note">Поисковая выдача не обновляется автоматически. Проверьте условия и актуальность вакансии на hh.ru. Ссылки хранятся только в этом браузере и не синхронизируются между устройствами.</p>`,
+  'search-info': `<h2 id="dialog-title">Как работает поиск</h2><p>Сохраните до пяти наборов условий. Кнопка «Найти вакансии Ozon» загружает реальные вакансии по должности и сравнивает их с фильтрами карточки. Следующие страницы загружаются по нажатию.</p><p>Оценка показывает подтверждённые совпадения. Откройте «Почему такая оценка», чтобы проверить каждый фильтр. Неизвестные данные требуют уточнения; процент не означает вероятность найма.</p><p>Можно сохранять ссылки на hh.ru и Ozon и загружать данные отдельных вакансий. Для автоматической загрузки Ozon нужен запуск приложения по локальному адресу.</p><p class="dialog-note">Сохраняются только ссылки и условия поиска в этом браузере. Результаты Ozon обновляются по нажатию.</p>`,
   'resume-preview': `<h2 id="dialog-title">Новое резюме</h2><p>В этом разделе появится добавление PDF-резюме для разных карьерных целей.</p><div class="preview-fields"><div class="preview-field"><strong>ФАЙЛ</strong><span>Резюме в формате PDF</span></div><div class="preview-field"><strong>ЖЕЛАЕМАЯ ДОЛЖНОСТЬ</strong><span>Например, продуктовый дизайнер</span></div><div class="preview-field"><strong>ЖЕЛАЕМЫЙ УРОВЕНЬ</strong><span>Например, мидл</span></div></div><p class="dialog-note">В макете файлы не загружаются и не хранятся.</p>`,
   'share-preview': `<h2 id="dialog-title">Поделиться резюме</h2><p>В готовом продукте здесь можно будет отправить выбранное резюме файлом.</p><p class="dialog-note">В демонстрационном макете отправка файлов не работает.</p>`,
   'interview-preview': `<h2 id="dialog-title">Новый опыт</h2><p>После собеседования можно будет сохранить заметку и вернуться к ней перед следующим разговором.</p><div class="preview-fields"><div class="preview-field"><strong>ДОЛЖНОСТЬ И УРОВЕНЬ</strong><span>Продуктовый дизайнер · мидл</span></div><div class="preview-field"><strong>ПОСЛЕДНИЙ ЭТАП ОТБОРА</strong><span>Например, HR-интервью</span></div><div class="preview-field"><strong>ВОПРОС</strong><span>Что вас спросили?</span></div><div class="preview-field"><strong>МОЙ ОТВЕТ → УЛУЧШЕНИЕ</strong><span>Как ответили и что стоит изменить</span></div></div><p class="dialog-note">Советы ИИ станут доступны после заполнения вопроса и своего ответа. Заметки здесь показаны как пример.</p>`,

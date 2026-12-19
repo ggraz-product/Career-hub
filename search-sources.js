@@ -54,8 +54,22 @@ const CareerSearchSources = (() => {
     return { url: url.href, applied, unsupported };
   }
 
+  function ozon(search) {
+    const url = new URL('https://career.ozon.ru/vacancy');
+    const query = [search.position, ...(search.keywords || [])].filter(Boolean).join(' ');
+    if (query) url.searchParams.set('query', query);
+    const unsupported = [];
+    if (search.experience && search.experience !== 'any') unsupported.push('Опыт');
+    if (search.city?.trim()) unsupported.push(`Город «${search.city.trim()}»`);
+    if (search.minSalary !== null) unsupported.push('Минимальная зарплата');
+    if (search.salaryOnly) unsupported.push('Только с указанным доходом');
+    if (search.employment && search.employment !== 'any') unsupported.push(employmentNames[search.employment] || 'Тип оформления');
+    return { url: url.href, applied: query ? ['Должность', ...(search.keywords?.length ? ['Ключевые слова'] : [])] : [], unsupported };
+  }
+
   const sources = [
-    { id: 'hh', name: 'hh.ru', build: hh }
+    { id: 'hh', name: 'hh.ru', build: hh },
+    { id: 'ozon', name: 'Ozon', build: ozon }
   ];
 
   return {

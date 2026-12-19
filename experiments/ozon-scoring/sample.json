@@ -1,0 +1,114 @@
+{
+  "checkedOn": "2026-12-18",
+  "method": "Ручной перенос коротких фактов из текстовых представлений официальных страниц Ozon, полученных веб-инструментом. Это не автоматический импорт в приложение и не гарантия актуальности на момент отклика.",
+  "filters": {
+    "position": "аналитик",
+    "keywords": ["SQL"],
+    "experience": "1-3",
+    "city": "Москва",
+    "minSalary": 150000,
+    "salaryOnly": false,
+    "employment": "any"
+  },
+  "vacancies": [
+    {
+      "id": "139281759",
+      "title": "Аналитик данных, Ozon Select",
+      "url": "https://career.ozon.ru/vacancy/analitik-dannikh-ozon-select-139281759",
+      "closed": false,
+      "experience": "1-3",
+      "city": "Москва",
+      "keywordEvidence": ["SQL"],
+      "salary": null,
+      "salaryPublished": false,
+      "contract": null,
+      "notes": [],
+      "evidence": "Страница содержит форму отклика; SQL указан в требованиях, опыт в описании начинается от одного года. Денежная сумма в прочитанном тексте отсутствует.",
+      "expected": { "score": 80, "status": "review" }
+    },
+    {
+      "id": "139166559",
+      "title": "Аналитик бизнес-процессов (планирование KPI)",
+      "url": "https://career.ozon.ru/vacancy/analitik-biznes-protsessov-planirovanie-kpi-139166559",
+      "closed": false,
+      "experience": "1-3",
+      "city": "Москва",
+      "keywordEvidence": ["SQL"],
+      "salary": null,
+      "salaryPublished": false,
+      "contract": "contract",
+      "notes": ["Категория опыта 1–3 года, но в требованиях минимум 3 года. Для кандидата с 1–2 годами опыта категория может вводить в заблуждение."],
+      "evidence": "Есть форма отклика. SQL присутствует в требованиях; работодатель обещает оформление по ТК РФ. Денежная сумма в прочитанном тексте отсутствует.",
+      "expected": { "score": 80, "status": "review" }
+    },
+    {
+      "id": "140616544",
+      "title": "Аналитик данных (группа возвратного потока)",
+      "url": "https://career.ozon.ru/vacancy/analitik-dannikh-gruppa-vozvratnogo-potoka-140616544",
+      "closed": false,
+      "experience": "3-6",
+      "city": "Москва",
+      "keywordEvidence": ["SQL"],
+      "salary": null,
+      "salaryPublished": false,
+      "contract": null,
+      "notes": [],
+      "evidence": "Есть форма отклика. Категория опыта 3–6 лет, SQL указан среди необходимых навыков. Денежная сумма в прочитанном тексте отсутствует.",
+      "expected": { "score": 60, "status": "excluded" }
+    },
+    {
+      "id": "140450012",
+      "title": "Ведущий аналитик данных (Озон Тревел)",
+      "url": "https://career.ozon.ru/vacancy/vedushchii-analitik-dannikh-ozon-trevel-140450012",
+      "closed": false,
+      "experience": "6+",
+      "city": "Москва",
+      "keywordEvidence": ["SQL"],
+      "salary": null,
+      "salaryPublished": false,
+      "contract": null,
+      "notes": ["Категория опыта более 6 лет, а текст требований начинается от 3 лет; требуется уточнение у работодателя."],
+      "evidence": "Есть форма отклика. SQL указан в требованиях и стеке. Денежная сумма в прочитанном тексте отсутствует.",
+      "expected": { "score": 60, "status": "excluded" }
+    },
+    {
+      "id": "138226239",
+      "title": "ML-инженер",
+      "url": "https://career.ozon.ru/vacancy/ml-inzhener-138226239",
+      "closed": false,
+      "experience": "1-3",
+      "city": "Москва",
+      "keywordEvidence": ["SQL"],
+      "salary": null,
+      "salaryPublished": false,
+      "contract": null,
+      "notes": [],
+      "evidence": "Есть форма отклика. SQL используется в задачах, однако название должности относится к ML-инженерии. Денежная сумма в прочитанном тексте отсутствует.",
+      "expected": { "score": 60, "status": "excluded" }
+    },
+    {
+      "id": "137902694",
+      "title": "Ранее: Аналитик данных",
+      "url": "https://career.ozon.ru/vacancy/analitik-dannikh-137902694",
+      "closed": true,
+      "evidence": "Официальная страница сообщает о закрытии вакансии. Старое название приведено только для идентификации; прежние требования не используются.",
+      "expected": { "score": null, "status": "closed" }
+    },
+    {
+      "id": "136363157",
+      "title": "Ранее: Младший аналитик",
+      "url": "https://career.ozon.ru/vacancy/mladshii-analitik-136363157",
+      "closed": true,
+      "evidence": "Официальная страница сообщает о закрытии вакансии. Старое название приведено только для идентификации; прежние требования не используются.",
+      "expected": { "score": null, "status": "closed" }
+    },
+    {
+      "id": "137501261",
+      "title": "Ранее: Старший бизнес-аналитик (клиентские метрики)",
+      "url": "https://career.ozon.ru/vacancy/starshii-biznes-analitik-klientskie-metriki-137501261",
+      "closed": true,
+      "evidence": "Официальная страница сообщает о закрытии вакансии. Старое название приведено только для идентификации; прежние требования не используются.",
+      "expected": { "score": null, "status": "closed" }
+    }
+  ]
+}

@@ -9,6 +9,10 @@
     <script src="app.js" defer></script>
     <script src="search-sources.js" defer></script>
     <script src="vacancy-sources.js" defer></script>
+    <script src="vacancy-chips.js" defer></script>
+    <script src="favorites-model.js" defer></script>
+    <script src="vacancy-scoring.js" defer></script>
+    <script src="ozon-search.js" defer></script>
     <script src="search.js" defer></script>
   </head>
   <body>
@@ -32,6 +36,7 @@
       <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10m-7 6h4"/></symbol>
       <symbol id="i-audio" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"/></symbol>
       <symbol id="i-edit" viewBox="0 0 24 24"><path d="m4 20 4.5-1 10-10a2.1 2.1 0 0 0-3-3l-10 10L4 20Z"/><path d="m14 7 3 3"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.5 8.5c0 4.5-8.5 10.5-8.5 10.5S3.5 13 3.5 8.5a4.5 4.5 0 0 1 8.5-2 4.5 4.5 0 0 1 8.5 2Z"/></symbol>
     </svg>
 
     <div class="app-shell">
@@ -41,6 +46,7 @@
         <nav class="side-nav" aria-label="Разделы">
           <button class="nav-link" data-page="resumes"><svg class="icon"><use href="#i-file"/></svg><span>Мои CV</span><span class="nav-count">2</span></button>
           <button class="nav-link is-active" data-page="jobs" aria-current="page"><svg class="icon"><use href="#i-search"/></svg><span>Поиск вакансий</span><span class="nav-count" id="jobs-nav-count">0</span></button>
+          <button class="nav-link" data-page="favorites"><svg class="icon"><use href="#i-heart"/></svg><span>Избранные вакансии</span><span class="nav-count" id="favorites-nav-count">0</span></button>
           <button class="nav-link" data-page="interviews"><svg class="icon"><use href="#i-message"/></svg><span>Опыт собеседований</span></button>
         </nav>
         <div class="sidebar-bottom">
@@ -64,6 +70,25 @@
               <button class="button primary" data-new-search><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>Создать первый поиск</button>
             </div>
             <p class="footnote"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>Условия и ссылки сохраняются только в этом браузере. Поисковая выдача автоматически не обновляется.</p>
+          </section>
+
+          <section class="page" id="page-favorites" aria-labelledby="favorites-title" hidden>
+            <div class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span>СОХРАНЁННЫЕ ВАКАНСИИ</div><h1 id="favorites-title">Избранные вакансии<span class="title-period">.</span></h1><p class="lead">Сохраняйте интересные вакансии из поиска и отмечайте, как движется отклик.</p></div><button class="button secondary" type="button" data-go-jobs><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>К поиску вакансий</button></div>
+            <section class="favorite-add-panel" aria-labelledby="favorite-add-title">
+              <h2 id="favorite-add-title">Добавить по ссылке</h2>
+              <p>Выберите поиск, к которому относится вакансия, и вставьте ссылку на hh.ru или Ozon.</p>
+              <form id="favorite-add-form" class="vacancy-add-form" novalidate>
+                <label for="favorite-search">Поиск<select id="favorite-search" name="searchId" required></select></label>
+                <label for="favorite-url">Ссылка на вакансию<input id="favorite-url" name="vacancyUrl" type="url" inputmode="url" autocomplete="url" maxlength="500" placeholder="https://career.ozon.ru/vacancy/…" required></label>
+                <button class="button primary" type="submit">Добавить в Избранное</button>
+              </form>
+              <p class="vacancy-form-error" id="favorite-add-error" role="alert"></p>
+              <p class="favorite-add-hint" id="favorite-search-hint" hidden>Сначала создайте карточку поиска.</p>
+            </section>
+            <div class="section-heading"><div><span class="section-kicker">ЭТАПЫ ОТКЛИКА</span><h2>Вакансии по статусу <span class="muted-count" id="favorites-count">0</span></h2></div></div>
+            <div id="favorites-groups" class="favorite-groups" aria-live="polite"></div>
+            <div id="favorites-empty" class="search-empty" hidden><div class="search-icon lavender"><svg class="icon" aria-hidden="true"><use href="#i-heart"/></svg></div><h3>Пока нет избранных вакансий</h3><p>Сохраните вакансию из результатов поиска или добавьте её ссылку здесь.</p><button class="button primary" type="button" data-go-jobs>Перейти к поиску</button></div>
+            <p class="footnote"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg>Ссылки и статусы сохраняются только в этом браузере. Данные вакансий обновляются по нажатию.</p>
           </section>
 
           <section class="page" id="page-resumes" aria-labelledby="resumes-title" hidden>
@@ -96,13 +121,13 @@
       </div>
     </div>
 
-    <nav class="mobile-nav" aria-label="Разделы на телефоне"><button data-page="resumes"><svg class="icon"><use href="#i-file"/></svg><span>Мои CV</span></button><button class="is-active" data-page="jobs" aria-current="page"><svg class="icon"><use href="#i-search"/></svg><span>Вакансии</span></button><button data-page="interviews"><svg class="icon"><use href="#i-message"/></svg><span>Опыт</span></button></nav>
+    <nav class="mobile-nav" aria-label="Разделы на телефоне"><button data-page="resumes"><svg class="icon"><use href="#i-file"/></svg><span>Мои CV</span></button><button class="is-active" data-page="jobs" aria-current="page"><svg class="icon"><use href="#i-search"/></svg><span>Поиск</span></button><button data-page="favorites"><svg class="icon"><use href="#i-heart"/></svg><span>Избранное</span></button><button data-page="interviews"><svg class="icon"><use href="#i-message"/></svg><span>Опыт</span></button></nav>
 
     <dialog id="search-dialog" class="search-dialog" aria-labelledby="search-dialog-title">
       <form id="search-form" novalidate>
         <div class="dialog-head"><span class="section-kicker">ПОИСК ВАКАНСИЙ</span><button class="icon-button" id="close-search-dialog" type="button" aria-label="Закрыть форму"><svg class="icon"><use href="#i-close"/></svg></button></div>
         <h2 id="search-dialog-title">Новый поиск</h2>
-        <p class="search-form-intro">Сохраните условия, чтобы возвращаться к ним позже. Вакансии пока не загружаются автоматически.</p>
+        <p class="search-form-intro">Сохраните условия, чтобы возвращаться к ним позже. В карточке можно загрузить вакансии Ozon.</p>
         <div class="search-form-grid">
           <div class="search-field full"><label for="search-position">Должность <span class="required-mark">*</span></label><input id="search-position" name="position" type="text" maxlength="80" autocomplete="organization-title" placeholder="Например, продуктовый дизайнер" required><p class="field-error" id="position-error" aria-live="polite"></p></div>
           <div class="search-field full"><label for="search-keyword">Ключевые слова <span class="field-optional">до 10</span></label><div class="keyword-entry"><input id="search-keyword" type="text" maxlength="60" placeholder="Например, UX/UI"><button class="button secondary" type="button" id="add-keyword">Добавить</button></div><div class="keyword-list" id="keyword-list" aria-live="polite"></div><p class="field-hint">Введите слово или фразу и нажмите Enter. Можно добавить до 10.</p><p class="field-error" id="keyword-error" aria-live="polite"></p></div>
@@ -117,6 +142,8 @@
       </form>
     </dialog>
     <dialog id="delete-search-dialog" class="delete-search-dialog" aria-labelledby="delete-search-title"><h2 id="delete-search-title">Удалить поиск?</h2><p id="delete-search-message"></p><div class="search-form-actions"><button class="button secondary" type="button" id="cancel-delete-search">Отмена</button><button class="button primary" type="button" id="confirm-delete-search">Удалить</button></div></dialog>
+    <dialog id="delete-favorite-dialog" class="delete-search-dialog" aria-labelledby="delete-favorite-title"><h2 id="delete-favorite-title">Удалить вакансию?</h2><p id="delete-favorite-message"></p><div class="search-form-actions"><button class="button secondary" type="button" id="cancel-delete-favorite">Отмена</button><button class="button primary" type="button" id="confirm-delete-favorite">Удалить</button></div></dialog>
+    <dialog id="ozon-vacancy-dialog" class="ozon-vacancy-dialog" aria-labelledby="ozon-vacancy-title"><div class="ozon-vacancy-dialog-head"><span class="section-kicker">ВАКАНСИЯ OZON</span><button class="icon-button" type="button" id="close-ozon-vacancy" aria-label="Закрыть описание вакансии"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div><div id="ozon-vacancy-content"></div></dialog>
     <dialog id="preview-dialog" aria-labelledby="dialog-title"><div class="dialog-head"><span class="section-kicker">ПРЕДПРОСМОТР ВОЗМОЖНОСТИ</span><button class="icon-button" id="close-dialog" aria-label="Закрыть"><svg class="icon"><use href="#i-close"/></svg></button></div><div id="dialog-content"></div><button class="button primary dialog-close-button" id="dialog-done">Понятно <svg class="icon"><use href="#i-arrow"/></svg></button></dialog>
     <dialog id="stage-dialog" aria-labelledby="stage-dialog-title"><div class="dialog-head"><span class="section-kicker">ОПЫТ СОБЕСЕДОВАНИЯ</span><button class="icon-button" id="close-stage-dialog" aria-label="Закрыть"><svg class="icon"><use href="#i-close"/></svg></button></div><h2 id="stage-dialog-title">Актуализировать этап</h2><p id="stage-context"></p><fieldset class="stage-options"><legend>Последний этап отбора</legend><label><input type="radio" name="stage" value="CV-скрининг"><span>CV-скрининг</span></label><label><input type="radio" name="stage" value="HR-интервью"><span>HR-интервью</span></label><label><input type="radio" name="stage" value="Интервью с нанимающим менеджером"><span>Интервью с нанимающим менеджером</span></label><label><input type="radio" name="stage" value="Отправил тестовое задание"><span>Отправил тестовое задание</span></label></fieldset><button class="button primary dialog-close-button" id="save-stage">Сохранить этап <svg class="icon"><use href="#i-arrow"/></svg></button></dialog>
     <dialog id="resume-dialog" aria-labelledby="resume-dialog-title"><div class="resume-dialog-head"><div><span class="section-kicker">ПОЛНЫЙ ПРОСМОТР</span><h2 id="resume-dialog-title">Резюме</h2></div><button class="icon-button" id="close-resume-dialog" aria-label="Закрыть резюме"><svg class="icon"><use href="#i-close"/></svg></button></div><p class="resume-demo-note">Пример оформления. В макете настоящие PDF-файлы не загружаются.</p>

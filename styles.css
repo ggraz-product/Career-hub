@@ -101,7 +101,7 @@
 .advice-preview h3{font:400 21px Georgia,serif;margin:8px 0}
 .advice-preview p{font-size:13px;color:#515344;line-height:1.6;margin:0}
 @media(max-width:900px){.interview-assist-panel{align-items:flex-start;flex-wrap:wrap}.interview-assist-panel .card-link{margin-left:66px}.interview-actions{flex-wrap:wrap}}
-@media(max-width:720px){.interview-heading-actions{width:100%}.interview-heading-actions .button{flex:1;padding:0 12px}.interview-assist-panel{padding:19px;gap:13px}.interview-assist-panel .card-link{margin-left:61px}.interview-actions .stage-update{flex:1}.interview-actions .ai-advice-button{flex:1}.mobile-nav{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:720px){.interview-heading-actions{width:100%}.interview-heading-actions .button{flex:1;padding:0 12px}.interview-assist-panel{padding:19px;gap:13px}.interview-assist-panel .card-link{margin-left:61px}.interview-actions .stage-update{flex:1}.interview-actions .ai-advice-button{flex:1}.mobile-nav{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:390px){.interview-heading-actions{flex-direction:column;align-items:stretch}.interview-assist-panel .card-link{margin-left:0}}
 
 /* Typography: one calm, legible Cyrillic family across the product. */
@@ -222,6 +222,7 @@ dialog p{font-size:14px;line-height:1.6}
 .search-source-link:focus-visible{outline:3px solid #806546;outline-offset:3px}
 .search-source-note{margin:0;color:#676a60;font-size:12px;line-height:1.5;overflow-wrap:anywhere}
 .search-vacancy-note{border-top:1px solid var(--line);margin:20px 0 0;padding-top:16px;color:#676a60;font-size:13px;line-height:1.5}
+.vacancy-collection .search-vacancy-note{border:0;margin:0 0 12px;padding:0}
 .vacancy-collection{border-top:1px solid var(--line);margin-top:20px;padding-top:18px}
 .vacancy-collection-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .vacancy-collection-heading h4{font-size:16px;font-weight:600;letter-spacing:-.02em;margin:0 0 12px}
@@ -238,7 +239,7 @@ dialog p{font-size:14px;line-height:1.6}
 .saved-vacancies{display:grid;gap:10px;margin-top:14px;color:#676a60;font-size:13px}
 .saved-vacancy{min-width:0;border:1px solid #e8e4d8;border-radius:12px;background:#fbfaf5;padding:14px;color:var(--ink)}
 .saved-vacancy-top{display:flex;align-items:start;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.saved-vacancy h5{font-size:15px;font-weight:600;line-height:1.35;letter-spacing:-.02em;overflow-wrap:anywhere;margin:2px 0 0;min-width:0;flex:1 1 160px}
+.saved-vacancy h3{font-size:15px;font-weight:600;line-height:1.35;letter-spacing:-.02em;overflow-wrap:anywhere;margin:2px 0 0;min-width:0;flex:1 1 160px}
 .saved-vacancy-actions{display:flex;gap:4px;flex-wrap:wrap}
 .vacancy-action{min-height:44px;border:0;border-radius:8px;background:transparent;color:#4f5249;padding:0 8px;font-size:12px;font-weight:600}
 .vacancy-action:hover{background:#f1eddb}
@@ -304,4 +305,81 @@ dialog p{font-size:14px;line-height:1.6}
   .keyword-entry{flex-wrap:wrap}
   .keyword-entry .button{width:100%}
   .saved-vacancy-meta{grid-template-columns:1fr}
+}
+
+/* Favorites keep saved links and application stages in one place. */
+.favorite-add-panel{background:var(--surface);border:1px solid var(--line);border-radius:17px;padding:24px;box-shadow:var(--shadow)}
+.favorite-add-panel h2{font:400 25px/1.2 Georgia,serif;margin:0 0 7px}
+.favorite-add-panel>p{color:#676a60;font-size:14px;line-height:1.5;margin:0 0 18px}
+.favorite-add-panel .vacancy-add-form{display:grid;grid-template-columns:minmax(150px,1fr) minmax(230px,2fr) auto;align-items:end;gap:12px}
+.favorite-add-panel .vacancy-add-form label{font-size:13px}
+.favorite-add-panel select,.favorite-status-label select{width:100%;min-width:0;min-height:44px;border:1px solid #c9c8bd;border-radius:10px;padding:8px 11px;background:#fff;color:var(--ink);font:400 16px/1.3 var(--font-ui)}
+.favorite-add-panel select:focus-visible,.favorite-status-label select:focus-visible{outline:3px solid #806546;outline-offset:2px}
+.favorite-add-panel .vacancy-add-form .button{min-height:44px}
+.favorite-add-panel .favorite-add-hint{margin:12px 0 0}
+.favorite-groups{display:grid;gap:30px}
+.favorite-group{min-width:0}
+.favorite-group-heading{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.favorite-group-heading h2{font:400 23px/1.25 Georgia,serif;margin:0}
+.favorite-group-count{display:grid;place-items:center;min-width:27px;height:27px;border-radius:9px;background:var(--accent);color:#4f5249;font-size:12px;font-weight:700}
+.favorite-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.favorite-list .saved-vacancy{padding:18px;background:var(--surface)}
+.favorite-list .saved-vacancy h3{font-size:17px}
+.favorite-list .saved-vacancy-actions{width:100%}
+.favorite-search-context{font-size:13px;color:#676a60;overflow-wrap:anywhere;margin:8px 0 11px}
+.favorite-status-label{display:grid;gap:6px;max-width:330px;font-size:13px;font-weight:600}
+.favorite-status-label select{font-size:14px}
+@media(max-width:1100px){.favorite-list{grid-template-columns:1fr}.favorite-add-panel .vacancy-add-form{grid-template-columns:1fr 2fr}.favorite-add-panel .vacancy-add-form .button{grid-column:1/-1;justify-self:start}}
+@media(max-width:720px){.favorite-add-panel{padding:19px}.favorite-add-panel .vacancy-add-form{display:flex;flex-direction:column;align-items:stretch}.favorite-add-panel .vacancy-add-form .button{width:100%}.favorite-list .saved-vacancy{padding:16px}.favorite-list .saved-vacancy h3,.favorite-search-context,.favorite-status-label{font-size:16px}.favorite-group-heading h2{font-size:21px}}
+@media(max-width:390px){.favorite-list .saved-vacancy-actions{display:grid;grid-template-columns:1fr 1fr}.favorite-list .vacancy-action{white-space:normal;padding:8px}.favorite-group-heading h2{overflow-wrap:anywhere}}
+
+/* Live Ozon search uses the existing product palette and controls. */
+.ozon-search{border-top:1px solid var(--line);margin-top:22px;padding-top:20px;min-width:0}
+.ozon-search h4{font-size:18px;margin:0 0 10px}
+.ozon-help,.ozon-result-note,.ozon-load-status{font-size:13px;line-height:1.55;color:#59594d;margin:10px 0}
+.ozon-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px}
+.ozon-actions .button{min-height:44px;max-width:100%;height:auto;white-space:normal;padding:11px 15px;line-height:1.4}
+.ozon-result{border:1px solid var(--line);border-radius:12px;background:#fff;padding:16px;margin-top:14px;min-width:0;overflow-wrap:anywhere}
+.ozon-result-top{display:flex;flex-wrap:wrap;align-items:start;gap:10px}
+.ozon-result h5{font-size:17px;line-height:1.4;flex:1 1 190px;margin:0;min-width:0}
+.ozon-score{display:inline-block;background:var(--lavender);border-radius:8px;padding:7px 9px;font-size:12px;line-height:1.5;color:var(--ink)}
+.ozon-score.is-match{background:#F5F0BF}.ozon-score.is-mismatch{background:#f1eee8}
+.ozon-result-summary{font-size:14px;line-height:1.5;margin:12px 0;color:#59594d}
+.ozon-toggle{display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px;cursor:pointer}
+.ozon-toggle input{width:20px;height:20px;flex:none;accent-color:var(--ink)}
+.ozon-score-details summary{display:flex;align-items:center;min-height:44px;font-size:14px;cursor:pointer;font-weight:600}
+.ozon-score-details ul{padding-left:20px;font-size:14px;line-height:1.6}
+.ozon-score-details li+li{margin-top:8px}
+.ozon-error{font-size:14px;line-height:1.5;color:#873a28}
+.ozon-empty{font-size:16px;line-height:1.55}
+.ozon-hidden-controls{display:flex;align-items:center;flex-wrap:wrap;gap:12px;margin:12px 0;color:#59594d;font-size:13px}
+.ozon-hidden-controls .button{min-height:44px}
+.ozon-search :is(button,a,input,summary):focus-visible{outline:3px solid #806546;outline-offset:3px}
+.ozon-search .saved-vacancy-meta dt{font-size:12px}
+.vacancy-chip-list{display:flex;flex-wrap:wrap;gap:6px;min-width:0;margin-top:3px}
+.vacancy-chip{display:inline-flex;align-items:center;gap:5px;max-width:100%;min-height:28px;padding:4px 8px;border:1px solid transparent;border-radius:8px;color:var(--ink);font-size:12px;line-height:1.35;font-weight:600;white-space:normal;overflow-wrap:anywhere}
+.vacancy-chip .icon{width:13px;height:13px;flex:none;stroke-width:1.8}
+.vacancy-chip span{min-width:0}
+.vacancy-chip.is-direction{background:var(--accent);border-color:#e4dcaa}
+.vacancy-chip.is-technology{background:var(--lavender);border-color:#dcd8ee}
+.vacancy-chip.is-tag{background:#f1ece5;border-color:#e5dacd}
+.ozon-vacancy-dialog{width:min(820px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overflow-y:auto;padding:0 28px 28px;background:var(--surface)}
+.ozon-vacancy-dialog-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--surface);padding:18px 0 12px;border-bottom:1px solid var(--line)}
+.ozon-vacancy-dialog-head .icon-button{width:44px;height:44px;flex:none}
+.ozon-vacancy-dialog h2{font-size:clamp(23px,3vw,31px);margin:23px 0 12px;overflow-wrap:anywhere}
+.ozon-vacancy-dialog .ozon-score{margin-bottom:16px}
+.ozon-vacancy-dialog .saved-vacancy-meta{padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:0}
+.ozon-vacancy-description-title{font-size:19px;font-weight:600;margin:24px 0 10px}
+.ozon-vacancy-description{white-space:pre-line;overflow-wrap:anywhere;font-size:16px;line-height:1.65;color:var(--ink)}
+.ozon-vacancy-dialog-actions{position:sticky;bottom:-28px;background:var(--surface);border-top:1px solid var(--line);padding:15px 0 7px;margin-top:24px;z-index:2}
+.ozon-vacancy-dialog-actions .saved-vacancy-link{padding:0 12px}
+@media(max-width:720px){
+ .ozon-result{padding:12px}.ozon-result-summary,.ozon-score-details ul,.ozon-result .saved-vacancy-meta dd{font-size:16px}
+ .ozon-actions{align-items:stretch}.ozon-actions .button{width:100%;font-size:14px}
+ .ozon-result .saved-vacancy-meta{grid-template-columns:1fr}
+ .ozon-vacancy-dialog{width:calc(100vw - 16px);max-height:calc(100dvh - 16px);padding:0 17px 17px}
+ .ozon-vacancy-dialog .saved-vacancy-meta{grid-template-columns:1fr}
+ .ozon-vacancy-dialog-actions{bottom:-17px;flex-direction:column}
+ .ozon-vacancy-dialog-actions .saved-vacancy-link{justify-content:center}
+ .vacancy-chip{font-size:13px}
 }

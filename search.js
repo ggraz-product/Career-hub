@@ -13,9 +13,12 @@ const employmentLabels = {
 const searchDialog = document.getElementById('search-dialog');
 const searchForm = document.getElementById('search-form');
 const searchGrid = document.getElementById('saved-searches');
+const favoritesGrid = document.getElementById('favorites-groups');
+const favoriteForm = document.getElementById('favorite-add-form');
 const keywordInput = document.getElementById('search-keyword');
 const keywordList = document.getElementById('keyword-list');
 const deleteSearchDialog = document.getElementById('delete-search-dialog');
+const deleteFavoriteDialog = document.getElementById('delete-favorite-dialog');
 const searchNumber = new Intl.NumberFormat('ru-RU');
 const vacancyPreviews = new Map();
 const openDescriptions = new Set();
@@ -23,6 +26,7 @@ let searches = loadSearches();
 let keywords = [];
 let editingId = null;
 let deletingId = null;
+let deletingFavoriteKey = null;
 
 function safeText(value, limit) {
   return typeof value === 'string' ? value.trim().slice(0, limit) : '';
@@ -38,7 +42,9 @@ function normalizeSearch(item) {
   const vacancies = [];
   for (const saved of Array.isArray(item.vacancies) ? item.vacancies : []) {
     const ref = VacancySources.resolve(typeof saved?.url === 'string' ? saved.url : '');
-    if (ref && !vacancies.some(vacancy => vacancy.sourceId === ref.sourceId && vacancy.id === ref.id)) vacancies.push(ref);
+    if (ref && !vacancies.some(vacancy => vacancy.sourceId === ref.sourceId && vacancy.id === ref.id)) {
+      vacancies.push({ ...ref, status: FavoritesModel.normalizeStatus(saved.status) });
+    }
     if (vacancies.length >= maxVacanciesPerSearch) break;
   }
   const amount = Number(item.minSalary);
@@ -77,7 +83,7 @@ function detailRow(label, value) {
   const term = document.createElement('dt');
   const description = document.createElement('dd');
   term.textContent = label;
-  description.textContent = value;
+  if (!VacancyChips.fill(description, label, value)) description.textContent = value;
   row.append(term, description);
   return row;
 }
@@ -86,7 +92,7 @@ function vacancyKey(ref) {
   return `${ref.sourceId}:${ref.id}`;
 }
 
-function renderVacancyItem(ref) {
+function renderVacancyItem(ref, searchNames) {
   const key = vacancyKey(ref);
   const preview = vacancyPreviews.get(key);
   const item = document.createElement('article');
@@ -95,8 +101,8 @@ function renderVacancyItem(ref) {
 
   const top = document.createElement('div');
   top.className = 'saved-vacancy-top';
-  const title = document.createElement('h5');
-  title.textContent = preview?.status === 'ready' ? preview.data.title : `Вакансия №${ref.id}`;
+  const title = document.createElement('h3');
+  title.textContent = preview?.status === 'ready' ? preview.data.title : `Вакансия ${VacancySources.sourceName(ref.sourceId)} №${ref.id}`;
   const actions = document.createElement('div');
   actions.className = 'saved-vacancy-actions';
   const refresh = document.createElement('button');
@@ -109,17 +115,39 @@ function renderVacancyItem(ref) {
   remove.className = 'vacancy-action';
   remove.type = 'button';
   remove.dataset.removeVacancy = key;
-  remove.textContent = 'Удалить';
-  remove.setAttribute('aria-label', `Удалить ссылку на вакансию №${ref.id}`);
-  actions.append(refresh, remove);
+  remove.textContent = 'Удалить из Избранного';
+  remove.setAttribute('aria-label', `Удалить вакансию №${ref.id} из Избранного и всех поисков`);
+  actions.append(refresh);
+  actions.append(remove);
   top.append(title, actions);
   item.append(top);
+
+  const context = document.createElement('p');
+  context.className = 'favorite-search-context';
+  context.textContent = `Поиск: ${searchNames.join(', ')}`;
+  item.append(context);
+  const statusLabel = document.createElement('label');
+  statusLabel.className = 'favorite-status-label';
+  const statusText = document.createElement('span');
+  statusText.textContent = 'Статус отклика';
+  const select = document.createElement('select');
+  select.dataset.favoriteStatus = key;
+  select.setAttribute('aria-label', `Статус вакансии «${title.textContent}»`);
+  for (const status of FavoritesModel.statuses) {
+    const option = document.createElement('option');
+    option.value = status.id;
+    option.textContent = status.label;
+    select.append(option);
+  }
+  select.value = FavoritesModel.normalizeStatus(ref.status);
+  statusLabel.append(statusText, select);
+  item.append(statusLabel);
 
   if (preview?.status === 'loading' || preview?.status === 'error' || !preview) {
     const status = document.createElement('p');
     status.className = `saved-vacancy-status${preview?.status === 'error' ? ' is-error' : ''}`;
     status.setAttribute('role', 'status');
-    status.textContent = preview?.status === 'loading' ? 'Загружаем данные с hh.ru…' :
+    status.textContent = preview?.status === 'loading' ? `Загружаем данные ${VacancySources.sourceName(ref.sourceId)}…` :
       preview?.status === 'error' ? preview.message : 'Ссылка сохранена. Данные можно загрузить по нажатию.';
     item.append(status);
   }
@@ -130,13 +158,13 @@ function renderVacancyItem(ref) {
     meta.className = 'saved-vacancy-meta';
     for (const [label, value] of [
       ['Компания', data.employer], ['Зарплата', data.salary || 'Не указана'], ['Город', data.area],
-      ['Опыт', data.experience], ['Занятость', data.employment], ['График', data.schedule]
-    ]) if (value) meta.append(detailRow(label, value));
+      ['Опыт', data.experience], ['Занятость', data.employment], ['График', data.schedule], ...Object.entries(data.metadata || {})
+    ]) if (value && (!(label === 'Особенности' || label === 'Теги') || (Array.isArray(value) ? value.length > 0 : Boolean(value)))) meta.append(detailRow(label, value));
     item.append(meta);
     if (data.archived) {
       const archived = document.createElement('p');
       archived.className = 'saved-vacancy-status is-error';
-      archived.textContent = 'Вакансия находится в архиве hh.ru.';
+      archived.textContent = 'Вакансия закрыта или скрыта на сайте источника.';
       item.append(archived);
     }
     if (data.description) {
@@ -165,9 +193,54 @@ function renderVacancyItem(ref) {
 
 function refreshVacancyItems(ref) {
   const key = vacancyKey(ref);
-  searchGrid.querySelectorAll('[data-vacancy-key]').forEach(item => {
-    if (item.dataset.vacancyKey === key) item.replaceWith(renderVacancyItem(ref));
+  const entry = FavoritesModel.collect(searches).find(item => vacancyKey(item.ref) === key);
+  if (!entry) return;
+  favoritesGrid.querySelectorAll('[data-vacancy-key]').forEach(item => {
+    if (item.dataset.vacancyKey === key) item.replaceWith(renderVacancyItem(entry.ref, entry.searchNames));
   });
+}
+
+function renderFavorites() {
+  const entries = FavoritesModel.collect(searches);
+  const searchSelect = favoriteForm.elements.searchId;
+  const selectedSearch = searchSelect.value;
+  searchSelect.replaceChildren();
+  for (const search of searches) {
+    const option = document.createElement('option');
+    option.value = search.id;
+    option.textContent = search.position;
+    searchSelect.append(option);
+  }
+  if (searches.some(search => search.id === selectedSearch)) searchSelect.value = selectedSearch;
+  const noSearches = searches.length === 0;
+  searchSelect.disabled = noSearches;
+  favoriteForm.elements.vacancyUrl.disabled = noSearches;
+  favoriteForm.querySelector('button').disabled = noSearches;
+  document.getElementById('favorite-search-hint').hidden = !noSearches;
+  document.getElementById('favorites-empty').hidden = entries.length > 0;
+  document.getElementById('favorites-count').textContent = String(entries.length);
+  document.getElementById('favorites-nav-count').textContent = String(entries.length);
+  favoritesGrid.replaceChildren();
+  for (const status of FavoritesModel.statuses) {
+    const matching = entries.filter(entry => FavoritesModel.normalizeStatus(entry.ref.status) === status.id);
+    if (!matching.length) continue;
+    const group = document.createElement('section');
+    group.className = 'favorite-group';
+    group.dataset.status = status.id;
+    const heading = document.createElement('h2');
+    heading.textContent = status.label;
+    const count = document.createElement('span');
+    count.className = 'favorite-group-count';
+    count.textContent = String(matching.length);
+    const header = document.createElement('div');
+    header.className = 'favorite-group-heading';
+    header.append(heading, count);
+    const list = document.createElement('div');
+    list.className = 'favorite-list';
+    for (const entry of matching) list.append(renderVacancyItem(entry.ref, entry.searchNames));
+    group.append(header, list);
+    favoritesGrid.append(group);
+  }
 }
 
 async function loadVacancy(ref) {
@@ -183,8 +256,8 @@ async function loadVacancy(ref) {
     openDescriptions.add(key);
   } catch (error) {
     const message = error.name === 'AbortError' ? 'Время ожидания истекло. Повторите загрузку.' :
-      error instanceof TypeError ? 'Не удалось связаться с hh.ru. Проверьте сеть и повторите загрузку.' :
-      error instanceof SyntaxError ? 'hh.ru вернул неожиданный ответ. Повторите позже.' :
+      error instanceof TypeError ? 'Не удалось связаться с источником. Проверьте сеть и запуск приложения.' :
+      error instanceof SyntaxError ? 'Источник вернул неожиданный ответ. Повторите позже.' :
       error.message || 'Не удалось загрузить вакансию. Повторите позже.';
     vacancyPreviews.set(key, { status: 'error', message });
   } finally {
@@ -194,12 +267,13 @@ async function loadVacancy(ref) {
 }
 
 function renderSearches() {
+  OzonSearch.prune(searches.map(search => search.id));
   searchGrid.replaceChildren();
   for (const search of searches) {
     const card = document.createElement('article');
     card.className = 'search-card saved-search-card';
     card.dataset.searchId = search.id;
-    card.innerHTML = `<div class="search-card-top"><div class="search-icon"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></div><div class="card-actions"><span class="status">Сохранённый поиск</span><button class="icon-button" type="button" data-edit-search title="Изменить поиск"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg></button><button class="icon-button" type="button" data-delete-search title="Удалить поиск"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div></div><h3></h3><dl class="search-details"></dl><div class="search-source-links"></div><section class="vacancy-collection"><div class="vacancy-collection-heading"><h4>Мои вакансии</h4><span class="vacancy-count"></span></div><form class="vacancy-add-form" novalidate><label>Ссылка на вакансию<input name="vacancyUrl" type="url" inputmode="url" autocomplete="url" maxlength="500" placeholder="https://hh.ru/vacancy/…" required></label><button class="button secondary" type="submit">Добавить</button></form><p class="vacancy-form-error" role="alert"></p><div class="saved-vacancies"></div></section><p class="search-vacancy-note">По ссылке загружаются данные hh.ru. В браузере сохраняется только ссылка; при следующем открытии данные можно загрузить снова.</p>`;
+    card.innerHTML = `<div class="search-card-top"><div class="search-icon"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></div><div class="card-actions"><span class="status">Сохранённый поиск</span><button class="icon-button" type="button" data-edit-search title="Изменить поиск"><svg class="icon" aria-hidden="true"><use href="#i-edit"/></svg></button><button class="icon-button" type="button" data-delete-search title="Удалить поиск"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></div></div><h3></h3><dl class="search-details"></dl><div class="search-source-links"></div><section class="vacancy-collection"><div class="vacancy-collection-heading"><h4>Избранные вакансии</h4><span class="vacancy-count"></span></div><p class="search-vacancy-note">Сохранённые вакансии и статусы откликов находятся в Избранном.</p><button class="button secondary" type="button" data-open-favorites>Открыть Избранное</button></section>`;
     card.querySelector('h3').textContent = search.position;
     card.querySelector('[data-edit-search]').setAttribute('aria-label', `Изменить поиск «${search.position}»`);
     card.querySelector('[data-delete-search]').setAttribute('aria-label', `Удалить поиск «${search.position}»`);
@@ -239,14 +313,8 @@ function renderSearches() {
         sourceLinks.append(note);
       }
     }
+    sourceLinks.after(OzonSearch.render(search, vacancy => saveFoundOzon(search.id, vacancy)));
     card.querySelector('.vacancy-count').textContent = `${search.vacancies.length} / ${maxVacanciesPerSearch}`;
-    const vacancies = card.querySelector('.saved-vacancies');
-    for (const ref of search.vacancies) vacancies.append(renderVacancyItem(ref));
-    if (!search.vacancies.length) vacancies.textContent = 'Пока нет сохранённых вакансий.';
-    if (search.vacancies.length >= maxVacanciesPerSearch) {
-      card.querySelector('.vacancy-add-form input').disabled = true;
-      card.querySelector('.vacancy-add-form button').disabled = true;
-    }
     searchGrid.append(card);
   }
   document.getElementById('search-empty').hidden = searches.length > 0;
@@ -256,6 +324,7 @@ function renderSearches() {
     button.disabled = searches.length >= maxSearches;
     button.title = button.disabled ? 'Можно сохранить не больше пяти поисков' : '';
   });
+  renderFavorites();
 }
 
 function clearErrors() {
@@ -393,26 +462,23 @@ searchForm.addEventListener('submit', event => {
   document.getElementById('search-list').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 });
 
-searchGrid.addEventListener('submit', event => {
-  const form = event.target.closest('.vacancy-add-form');
-  if (!form) return;
+favoriteForm.addEventListener('submit', event => {
   event.preventDefault();
-  const card = form.closest('[data-search-id]');
-  const search = searches.find(item => item.id === card.dataset.searchId);
+  const search = searches.find(item => item.id === favoriteForm.elements.searchId.value);
   if (!search) return;
-  const input = form.elements.vacancyUrl;
-  const error = card.querySelector('.vacancy-form-error');
+  const input = favoriteForm.elements.vacancyUrl;
+  const error = document.getElementById('favorite-add-error');
   error.textContent = '';
   input.removeAttribute('aria-invalid');
   const ref = VacancySources.resolve(input.value);
   if (!ref) {
-    error.textContent = 'Вставьте ссылку на вакансию hh.ru вида https://hh.ru/vacancy/123456.';
+    error.textContent = 'Вставьте ссылку на отдельную вакансию hh.ru или career.ozon.ru.';
     input.setAttribute('aria-invalid', 'true');
     input.focus();
     return;
   }
   if (search.vacancies.some(vacancy => vacancyKey(vacancy) === vacancyKey(ref))) {
-    error.textContent = 'Эта вакансия уже сохранена в карточке.';
+    error.textContent = 'Эта вакансия уже сохранена в выбранном поиске.';
     input.setAttribute('aria-invalid', 'true');
     input.focus();
     return;
@@ -421,12 +487,18 @@ searchGrid.addEventListener('submit', event => {
     error.textContent = `В одной карточке можно сохранить не больше ${maxVacanciesPerSearch} вакансий.`;
     return;
   }
+  ref.status = FavoritesModel.statusOf(searches, vacancyKey(ref));
   const next = searches.map(item => item.id === search.id ? { ...item, vacancies: [ref, ...item.vacancies] } : item);
   if (!saveSearches(next)) {
     error.textContent = 'Не удалось сохранить ссылку в этом браузере.';
     return;
   }
   loadVacancy(ref);
+  showToast('Вакансия добавлена в Избранное');
+});
+favoriteForm.elements.vacancyUrl.addEventListener('input', () => {
+  document.getElementById('favorite-add-error').textContent = '';
+  favoriteForm.elements.vacancyUrl.removeAttribute('aria-invalid');
 });
 
 searchGrid.addEventListener('click', event => {
@@ -434,25 +506,56 @@ searchGrid.addEventListener('click', event => {
   if (!card) return;
   const search = searches.find(item => item.id === card.dataset.searchId);
   if (!search) return;
-  const vacancyItem = event.target.closest('[data-vacancy-key]');
-  if (vacancyItem) {
-    const ref = search.vacancies.find(vacancy => vacancyKey(vacancy) === vacancyItem.dataset.vacancyKey);
-    if (!ref) return;
-    if (event.target.closest('[data-load-vacancy]')) loadVacancy(ref);
-    if (event.target.closest('[data-remove-vacancy]')) {
-      const next = searches.map(item => item.id === search.id ?
-        { ...item, vacancies: item.vacancies.filter(vacancy => vacancyKey(vacancy) !== vacancyKey(ref)) } : item);
-      if (saveSearches(next)) showToast('Ссылка на вакансию удалена');
-      else showToast('Не удалось удалить ссылку из хранилища браузера');
-    }
-    return;
-  }
+  if (event.target.closest('[data-open-favorites]')) showPage('favorites');
   if (event.target.closest('[data-edit-search]')) openSearch(search);
   if (event.target.closest('[data-delete-search]')) {
     deletingId = search.id;
-    document.getElementById('delete-search-message').textContent = `Поиск «${search.position}» и его условия будут удалены из этого браузера.`;
+    document.getElementById('delete-search-message').textContent = `Поиск «${search.position}» и сохранённые только в нём вакансии будут удалены из этого браузера.`;
     deleteSearchDialog.showModal();
   }
+});
+
+favoritesGrid.addEventListener('click', event => {
+  const card = event.target.closest('[data-vacancy-key]');
+  if (!card) return;
+  const entry = FavoritesModel.collect(searches).find(item => vacancyKey(item.ref) === card.dataset.vacancyKey);
+  if (!entry) return;
+  if (event.target.closest('[data-load-vacancy]')) loadVacancy(entry.ref);
+  if (event.target.closest('[data-remove-vacancy]')) {
+    deletingFavoriteKey = card.dataset.vacancyKey;
+    document.getElementById('delete-favorite-message').textContent = `«${card.querySelector('h3').textContent}» будет удалена из Избранного и всех сохранённых поисков.`;
+    deleteFavoriteDialog.showModal();
+  }
+});
+
+favoritesGrid.addEventListener('change', event => {
+  const select = event.target.closest('[data-favorite-status]');
+  if (!select) return;
+  const next = FavoritesModel.setStatus(searches, select.dataset.favoriteStatus, select.value);
+  if (!next || !saveSearches(next)) {
+    select.value = FavoritesModel.statusOf(searches, select.dataset.favoriteStatus);
+    showToast('Не удалось сохранить статус');
+    return;
+  }
+  const updated = [...favoritesGrid.querySelectorAll('[data-favorite-status]')]
+    .find(item => item.dataset.favoriteStatus === select.dataset.favoriteStatus);
+  updated?.focus();
+  showToast('Статус вакансии обновлён');
+});
+
+document.getElementById('cancel-delete-favorite').addEventListener('click', () => deleteFavoriteDialog.close());
+deleteFavoriteDialog.addEventListener('click', event => { if (event.target === deleteFavoriteDialog) deleteFavoriteDialog.close(); });
+document.getElementById('confirm-delete-favorite').addEventListener('click', () => {
+  if (!deletingFavoriteKey) return;
+  if (!saveSearches(FavoritesModel.remove(searches, deletingFavoriteKey))) {
+    showToast('Не удалось удалить вакансию из хранилища браузера');
+    return;
+  }
+  vacancyPreviews.delete(deletingFavoriteKey);
+  openDescriptions.delete(deletingFavoriteKey);
+  deletingFavoriteKey = null;
+  deleteFavoriteDialog.close();
+  showToast('Вакансия удалена из Избранного');
 });
 document.getElementById('cancel-delete-search').addEventListener('click', () => deleteSearchDialog.close());
 deleteSearchDialog.addEventListener('click', event => { if (event.target === deleteSearchDialog) deleteSearchDialog.close(); });
@@ -469,3 +572,14 @@ document.getElementById('confirm-delete-search').addEventListener('click', () =>
 });
 
 renderSearches();
+
+function saveFoundOzon(searchId, vacancy) {
+  const search = searches.find(item => item.id === searchId);
+  const ref = VacancySources.resolve(vacancy.url);
+  if (!search || !ref || search.vacancies.length >= maxVacanciesPerSearch) return;
+  if (search.vacancies.some(item => vacancyKey(item) === vacancyKey(ref))) return;
+  ref.status = FavoritesModel.statusOf(searches, vacancyKey(ref));
+  vacancyPreviews.set(vacancyKey(ref), { status: 'ready', data: VacancySources.fromOzon(vacancy) });
+  const next = searches.map(item => item.id === searchId ? { ...item, vacancies: [ref, ...item.vacancies] } : item);
+  showToast(saveSearches(next) ? 'Вакансия сохранена' : 'Не удалось сохранить ссылку в этом браузере');
+}
